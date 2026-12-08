@@ -1,0 +1,21 @@
+{
+  "name": "giftcard-wallet",
+  "private": true,
+  "description": "Goucher: a gift card wallet for Scriptable (iOS).",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "typecheck": "tsc -p src/page && tsc -p src/script",
+    "pretest": "npm run build && npm run typecheck",
+    "test": "node --test --test-concurrency=1 test/*.test.js",
+    "mock": "node mock/server.js",
+    "screenshots": "node scripts/screenshots.js"
+  },
+  "devDependencies": {
+    "@types/scriptable-ios": "^1.7.9",
+    "@zxing/library": "^0.21.3",
+    "bwip-js": "^4.11.4",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.65.2",
+    "typescript": "^5.9.3"
+  }
+}

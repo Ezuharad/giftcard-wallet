@@ -1,0 +1,7 @@
+node_modules/
+screenshots/
+.DS_Store
+.env
+
+# The built app (dist/Goucher.js) is kept in the repo: releases attach it.
+!dist/

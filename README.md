@@ -2,12 +2,12 @@
 
 A gift card wallet that runs in [Scriptable](https://scriptable.app) on iPhone.
 
-- **Cards:** every gift card with its balance and a bar of what's left, plus the total across all of them.
+- **Cards:** every gift card with its balance and a bar of what's left, plus the total across all of them and a map of your stores: each store's rectangle is sized by the money on its cards. Tap a store to see only its cards; tap it again to see them all.
 - **A card's page:** its barcode to scan at the till (Code 128, PDF417, QR, Data Matrix, Aztec, Code 39, ITF, EAN-13, UPC-A, or just the number), the number (tap to copy), the PIN (tap to show), and **Spend** / **Add Money**. Tap an entry in its history to undo it.
 - **Archive:** a card that reaches $0 moves here by itself. Adding money to an archived card brings it back.
 - **New Gift Card:** Scan Barcode takes or picks a photo and reads the number and barcode type from it. You type in the balance. Notes are optional.
 - **Search** finds cards by store, notes, number or balance, allowing for typos and missing letters (`hmdpt` finds Home Depot).
-- **Settings:** sort by recently used, store or balance, and Software Update.
+- **Settings:** sort by recently used, store (one store's cards grouped together) or balance, and Software Update.
 
 Card numbers and PINs are kept in the iOS **Keychain**, not in `data.json`. Everything else is in `iCloud Drive/Scriptable/Goucher/data.json`, and a copy (`data-backup.json`) is made each time the app opens.
 

@@ -16,9 +16,30 @@ export const last4 = c => numberOf(c).replace(/\s+/g, "").slice(-4);
 export function activeCards() {
   const list = data.cards.filter(c => !c.archived);
   const s = data.settings.sort;
-  if (s === "store") return list.sort((a, b) => a.store.localeCompare(b.store, undefined, { sensitivity: "base" }));
+  if (s === "store") return list.sort((a, b) => storeKey(a).localeCompare(storeKey(b), undefined, { sensitivity: "base" }) || b.used - a.used);
   if (s === "balance") return list.sort((a, b) => balanceOf(b) - balanceOf(a));
   return list.sort((a, b) => b.used - a.used);
+}
+// A card's store for sorting and grouping: case, accents and extra spaces
+// don't count ("Juniper Books" and "juniper  books " are one store).
+export const storeKey = c => c.store.trim().replace(/\s+/g, " ");
+export const storeId = c => storeKey(c).normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
+export const sameStore = (a, b) => storeId(a) === storeId(b);
+
+/**
+ * The stores the active cards are from, with what's on their cards, most
+ * money first. Named and coloured after the store's most recently used card.
+ * @returns {{ id: string, name: string, color: string, cents: number, cards: Card[] }[]}
+ */
+export function storeGroups() {
+  /** @type {Map<string, { id: string, name: string, color: string, cents: number, cards: Card[] }>} */
+  const groups = new Map();
+  for (const c of [...data.cards].filter(c => !c.archived).sort((a, b) => b.used - a.used)) {
+    const id = storeId(c);
+    if (!groups.has(id)) groups.set(id, { id, name: storeKey(c), color: c.color, cents: 0, cards: [] });
+    const g = groups.get(id); g.cents += balanceOf(c); g.cards.push(c);
+  }
+  return [...groups.values()].sort((a, b) => b.cents - a.cents || a.name.localeCompare(b.name));
 }
 export const archivedCards = () => data.cards.filter(c => c.archived).sort((a, b) => b.archived - a.archived);
 

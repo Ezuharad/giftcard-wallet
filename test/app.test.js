@@ -236,3 +236,83 @@ test("empty: a first run has no cards and offers to add one", () => withApp(asyn
   await page.click(".pill[data-act=add]"); await sheetOpen();
   assert.equal(await page.locator("#fstore").count(), 1);
 }, { data: null, keychain: {} }));
+
+test("sort by store: a store's cards sit together, with a space before the next store", async () => {
+  const data = makeData();
+  // A second Juniper Books card, typed a little differently, used most recently.
+  data.cards.push({ id: "c6", store: "juniper  books ", start: 1000, format: "code128", color: "blue", notes: "", created: Date.now(), used: Date.now(), log: [] });
+  data.settings.sort = "store";
+  await withApp(async ({ page }) => {
+    const rows = () => page.$$eval("#cardList .gc", els => els.map(r => [r.dataset.id, r.classList.contains("next-store")]));
+    assert.deepEqual(await rows(), [["c2", false], ["c3", true], ["c6", true], ["c1", false], ["c4", true]],
+      "Harbor, Home Depot, then both Juniper Books cards (most recently used first) together, then Lantern");
+    const gap = await page.$eval("#cardList", l => [l.classList.contains("by-store"), getComputedStyle(l).rowGap]);
+    assert.deepEqual(gap, [true, "4px"]);
+    const tops = await page.$$eval("#cardList .gc", els => els.map(r => r.getBoundingClientRect()));
+    assert.ok(tops[3].top - tops[2].bottom < tops[2].top - tops[1].bottom, "same store closer than a new store");
+    // Searching ranks by match instead: no groups.
+    await page.fill("#q", "juniper");
+    assert.equal(await page.$eval("#cardList", l => l.classList.contains("by-store")), false);
+    assert.equal(await page.locator("#cardList .next-store").count(), 0);
+    await page.fill("#q", ""); await page.dispatchEvent("#q", "input");
+    assert.equal(await page.locator("#cardList .next-store").count(), 3);
+  }, { data });
+  // Other sorts aren't grouped.
+  await withApp(async ({ page }) => {
+    assert.equal(await page.locator("#cardList .next-store").count(), 0);
+    assert.equal(await page.$eval("#cardList", l => l.classList.contains("by-store")), false);
+  });
+});
+
+test("store map: one rectangle per store sized by money; tapping one shows only its cards", async () => {
+  const data = makeData();
+  data.cards.push({ id: "c6", store: "Juniper Books", start: 2500, format: "code128", color: "blue", notes: "", created: Date.now(), used: Date.now(), log: [] });
+  await withApp(async ({ page }) => {
+    const tiles = await page.$$eval("#storeMap .tm", els => els.map(t => [t.dataset.id, t.getBoundingClientRect().width * t.getBoundingClientRect().height]));
+    assert.deepEqual(tiles.map(t => t[0]), ["home depot supply", "juniper books", "harbor coffee", "lantern cinema"], "most money first; both Juniper Books cards are one store");
+    const ratio = tiles[1][1] / tiles[0][1];
+    assert.ok(Math.abs(ratio - 5325 / 10000) < 0.03, `Juniper's area is 53% of Home Depot's (got ${ratio.toFixed(3)})`);
+    assert.match(await page.locator('#storeMap [data-id="home depot supply"]').innerText(), /Home Depot Supply\s+\$100\.00/);
+
+    await page.click('#storeMap [data-id="juniper books"]');
+    assert.equal(await page.textContent(".hero-amt"), "$53.25");
+    assert.equal(await page.textContent(".hero-sub"), "2 cards at Juniper Books");
+    assert.deepEqual(await page.$$eval("#cardList .gc", els => els.map(r => r.dataset.id)), ["c6", "c1"]);
+    assert.equal(await page.locator("#storeMap.picked .tm.on").count(), 1);
+
+    // Searching looks through every card; clearing it brings the pick back.
+    await page.fill("#q", "harbor");
+    assert.deepEqual(await page.$$eval("#cardList .gc", els => els.map(r => r.dataset.id)), ["c2"]);
+    await page.click("[data-act=qclear]");
+    assert.deepEqual(await page.$$eval("#cardList .gc", els => els.map(r => r.dataset.id)), ["c6", "c1"]);
+
+    // Tapping it again shows everything.
+    await page.click('#storeMap [data-id="juniper books"]');
+    assert.equal(await page.textContent(".hero-amt"), "$184.50");
+    assert.equal(await page.locator("#cardList .gc").count(), 5);
+    assert.equal(await page.locator("#storeMap.picked").count(), 0);
+
+    // Another tab forgets the pick.
+    await page.click('#storeMap [data-id="lantern cinema"]');
+    assert.equal(await page.locator("#cardList .gc").count(), 1);
+    await page.click("[data-act=tab][data-id=archive]");
+    await page.click("[data-act=tab][data-id=cards]");
+    assert.equal(await page.locator("#cardList .gc").count(), 5);
+  }, { data });
+});
+
+test("store map: a picked store's last card used up shows every card again; one store, no map", async () => {
+  const data = makeData();
+  data.cards = data.cards.filter(c => c.id === "c4" || c.id === "c2");
+  await withApp(async ({ page, sheet }) => {
+    await page.click('#storeMap [data-id="lantern cinema"]');
+    assert.equal(await page.locator("#cardList .gc").count(), 1);
+    await page.click(".gc[data-id=c4]"); await sheetOpen();
+    await sheet().locator("#spend").click(); await sheetOpen();
+    await sheet().locator("#all").click();
+    await sheet().locator("#ok").click(); await sleep(500);
+    assert.deepEqual(await page.$$eval("#cardList .gc", els => els.map(r => r.dataset.id)), ["c2"]);
+    assert.equal(await page.textContent(".hero-sub"), "1 card");
+    assert.equal(await page.locator("#storeMap").count(), 0, "one store left: no map");
+  }, { data });
+});

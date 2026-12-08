@@ -10,7 +10,8 @@ let suppressUntil = 0;
 export const suppressTaps = until => { suppressUntil = until; };
 
 export const actions = {
-  tab: id => { if (state.tab !== id) state.q = ""; state.tab = id; render(); scrollTo(0, 0); },
+  tab: id => { if (state.tab !== id) { state.q = ""; state.store = null; } state.tab = id; render(); scrollTo(0, 0); },
+  store: id => { state.store = state.store === id ? null : id; render(); },
   card: id => cardSheet(id),
   add: () => cardForm(null),
   settings: () => settingsSheet(),

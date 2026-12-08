@@ -1,3 +1,4 @@
 # Ideas for later
 
 - **Share cards with other people.** Needs a way to find another Goucher user and to send them a request they can accept. Scriptable has no accounts or server of its own, so this needs either a small server to find users and pass requests, or a simpler hand-off: send one card (with its number and PIN) as a link, file or QR code that the other person imports. Also decide whether a shared card's balance stays in sync between the two phones, or is just a copy.
+- **Store logos instead of the letter tiles**, like Gudget's merchant logos. Gudget gets its logos from Plaid, which Goucher doesn't use. Options: look up the store's website icon from a domain typed into the card form (needs the internet the first time, then kept), or use a crop of the card's photo from Scan Barcode. Keep the letter tile when there's no logo.

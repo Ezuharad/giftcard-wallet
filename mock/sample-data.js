@@ -1,6 +1,7 @@
-// Sample cards for the mock (made-up stores and numbers), dated from today.
-export function makeSample() {
-  const now = Date.now(), ago = d => now - d * 86400000;
+// Sample cards for the mock (made-up stores and numbers), dated from the
+// mock's "today" (`now`, a Date).
+export function makeSample(now) {
+  const ago = d => now.getTime() - d * 86400000;
   const data = {
     version: 1,
     settings: {},

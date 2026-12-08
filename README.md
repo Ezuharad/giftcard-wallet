@@ -31,7 +31,12 @@ npm run screenshots               # screenshots/ in light and dark
 npm run mock                      # http://localhost:4173: the real app in the browser
 ```
 
-The mock runs the app in a phone-sized frame. Its pretend camera takes an image from this computer, or a sample barcode. It shows data.json and the Keychain as they change, and it restarts when files in `src/` change.
+The mock needs the shared [`scriptable-mock`](../scriptable-mock) folder next to this project. It runs the app in a phone-sized frame:
+- mouse drags work like a finger
+- "Pretend it's" sets a date, and "No internet" cuts the connection
+- the Keychain panel shows what the app stores
+- the pretend camera offers sample card photos, or takes an image from this computer
+- it restarts when files in `src/` change
 
 ### Files
 
@@ -42,5 +47,5 @@ The mock runs the app in a phone-sized frame. Its pretend camera takes an image 
 | `src/shared/` | Rules both sides use, and the data model (`types.d.ts`) |
 | `scripts/` | Build (`dist/Goucher.js`), comment stripper, screenshots |
 | `test/` | Playwright tests that run the real script with Scriptable stand-ins |
-| `mock/` | The interactive mock |
+| `mock/` | Goucher's plugin for the shared interactive mock (`../scriptable-mock`) |
 | `Install Goucher.js` | The first-time installer |
